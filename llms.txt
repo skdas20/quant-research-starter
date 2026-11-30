@@ -1,0 +1,8 @@
+# Quant Research Starter
+
+> Educational Python toolkit for single-asset daily-close backtests with local CSV and NSE history adapters.
+
+- [Quick start and source](https://github.com/skdas20/quant-research-starter)
+- [Live synthetic-data demo](https://skdas20.github.io/quant-research-starter/)
+
+The library runs on Python 3.11+ without runtime dependencies. It reports annualized Sharpe, maximum drawdown, and historical one-period VaR. It does not fetch or redistribute market data. Not financial advice.

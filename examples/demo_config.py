@@ -1,0 +1,1 @@
+SHOW_CREDIT = True
