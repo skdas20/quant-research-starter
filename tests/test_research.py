@@ -24,6 +24,24 @@ def test_nse_history_is_filtered_and_sorted(tmp_path):
         load_csv(path, nse=True)
 
 
+@pytest.mark.parametrize(
+    ("row", "message"),
+    [
+        ("2025-01-02", "missing close"),
+        ("2025-01-02,   ", "missing close"),
+        (",105", "missing date"),
+        ("   ,105", "missing date"),
+        ("2025-01-02,abc", "invalid close"),
+        ("not-a-date,105", "invalid date"),
+    ],
+)
+def test_csv_reports_the_field_and_line_for_bad_rows(tmp_path, row, message):
+    path = tmp_path / "prices.csv"
+    path.write_text(f"date,close\n2025-01-01,100\n{row}\n")
+    with pytest.raises(ValueError, match=f"^{message} on line 3$"):
+        load_csv(path)
+
+
 def test_risk_conventions():
     assert max_drawdown([1, 1.25, 1, 1.1]) == pytest.approx(0.2)
     assert historical_var([-0.2, -0.1, 0.05, 0.12], 0.75) == 0.1

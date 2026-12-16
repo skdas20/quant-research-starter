@@ -47,12 +47,20 @@ def load_csv(
             instruments.add((ticker, series))
             if len(instruments) > 1:
                 raise ValueError("use a CSV containing a single symbol and series")
+            raw_date = (row[date_key] or "").strip()
+            raw_close = (row[close_key] or "").strip()
+            if not raw_date:
+                raise ValueError(f"missing date on line {reader.line_num}")
+            if not raw_close:
+                raise ValueError(f"missing close on line {reader.line_num}")
             try:
-                raw_date = row[date_key].strip()
                 day = _nse_date(raw_date) if nse else date.fromisoformat(raw_date)
-                price = float(row[close_key].strip().replace(",", ""))
-            except (AttributeError, ValueError) as error:
-                raise ValueError(f"invalid date or close on line {reader.line_num}") from error
+            except ValueError as error:
+                raise ValueError(f"invalid date on line {reader.line_num}") from error
+            try:
+                price = float(raw_close.replace(",", ""))
+            except ValueError as error:
+                raise ValueError(f"invalid close on line {reader.line_num}") from error
             if day in observations or not isfinite(price) or price <= 0:
                 raise ValueError(f"duplicate date or invalid close on line {reader.line_num}")
             observations[day] = price
